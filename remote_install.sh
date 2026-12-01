@@ -93,9 +93,14 @@ download_on_path() {
     echo "Missing arguments: \`$*\`" 1>&2 &&
     return 1
 
-  curl -sLJo "$1" "$2"
+  # Download next to the target and move it into place only on success, so an
+  # HTTP error page or a partial download never replaces the file.
+  if ! curl -fsLJo "$1.tmp" "$2"; then
+    rm -f "$1.tmp"
+    return 1
+  fi
 
-  [ -r "$1" ]
+  mv -f "$1.tmp" "$1" && [ -r "$1" ]
 }
 
 install_on_boot_udr_se() {
