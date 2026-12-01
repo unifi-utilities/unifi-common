@@ -7,13 +7,14 @@ body:
   - type: textarea
     attributes:
       label: Describe the bug
-      description: A clear and concise description of what the bug is.
+      description: A clear and concise description of what the bug is, including any error messages.
     validations:
       required: true
   - type: textarea
     attributes:
       label: To reproduce
-      description: Steps to reproduce the behavior.
+      description: |
+        Steps to reproduce the behavior:
     validations:
       required: true
   - type: textarea
