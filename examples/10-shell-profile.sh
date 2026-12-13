@@ -29,4 +29,4 @@ EOF
 
 # Copy all global profile scripts (for all users) from `${DATA_DIR}/on_boot.d/settings/profile/global.profile.d/` directory
 mkdir -p ${DATA_DIR}/on_boot.d/settings/profile/global.profile.d
-cp -rf ${DATA_DIR}/on_boot.d/settings/profile/global.profile.d/* /etc/profile.d/
+cp -Rf ${DATA_DIR}/on_boot.d/settings/profile/global.profile.d/* /etc/profile.d/
