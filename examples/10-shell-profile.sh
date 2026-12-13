@@ -6,7 +6,7 @@ DATA_DIR="/data"
 ## Configure shell profile
 
 device_info() {
-    echo $(/usr/bin/ubnt-device-info "$1")
+    echo "$(/usr/bin/ubnt-device-info "$1")"
 }
 
 # Modify login banner (motd)

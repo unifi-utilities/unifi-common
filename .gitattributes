@@ -1,0 +1,7 @@
+# Scripts, systemd units and config files are copied to the device, many without
+# a file extension, so keep every text file LF on Windows checkouts.
+* text=auto eol=lf
+
+# Left out of GitHub source archives.
+.github/ export-ignore
+AGENTS.md export-ignore

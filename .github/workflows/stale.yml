@@ -7,15 +7,12 @@ on:
     branches-ignore:
       - dependabot/**
   schedule:
+    # Once every day at midnight UTC
     - cron: "0 0 * * *"
   issue_comment:
   workflow_dispatch:
 
 permissions: {}
-
-concurrency:
-  group: stale-issues
-  cancel-in-progress: ${{ github.event_name != 'issue_comment' }}
 
 jobs:
   stale:
@@ -23,9 +20,16 @@ jobs:
       github.event_name != 'issue_comment' || (
         contains(github.event.issue.labels.*.name, 'stale')
       )
+    # Job-level, so comments on issues that aren't stale (skipped runs) never
+    # join the group and can't displace a queued scheduled run.
+    concurrency:
+      group: stale-issues
+      cancel-in-progress: ${{ github.event_name != 'issue_comment' }}
     runs-on: ubuntu-slim
     permissions:
+      # Lets the action clean up the cache it uses to save state between runs.
       actions: write
+      # Needed for delete-branch on closed PRs.
       contents: write
       issues: write
       pull-requests: write
@@ -44,5 +48,6 @@ jobs:
             has not had recent activity. It will be closed if no further
             activity occurs.
           exempt-issue-labels: "keep-open"
-          exempt-pr-labels: "keep-open"
+          # Dependabot doesn't reopen a PR that was closed, so closing one skips that version.
+          exempt-pr-labels: "keep-open,dependencies"
           delete-branch: true

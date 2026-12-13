@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# UniFi Data Directory
-DATA_DIR="/data"
-
 ## ----------------------------------------------------------------------
 ## Script to add/remove time-of-day restrictions on internet access for selected clients.
 ##
@@ -64,10 +61,10 @@ done
 myrule="FORWARD -i br0 -j TIMERESTRICT"
 
 ## install or remove rule based on current time and whether the rule already exists
-if [ $(date +%H) -ge $sleep_hour ]; then
+if [ "$(date +%H)" -ge "$sleep_hour" ]; then
    logger "TIMERESTRICT: Activating sleep time"
    iptables -C $myrule 2>/dev/null || iptables -I $myrule
-elif [ $(date +%H) -ge $wake_hour ]; then
+elif [ "$(date +%H)" -ge "$wake_hour" ]; then
    logger "TIMERESTRICT: Activating awake time"
    iptables -C $myrule 2>/dev/null && iptables -D $myrule
 fi

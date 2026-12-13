@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# UniFi Data Directory
-DATA_DIR="/data"
-
 #####################################################
 # ADD KNOWN HOSTS AS BELOW - CHANGE BEFORE RUNNING  #
 #####################################################
