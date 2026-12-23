@@ -44,7 +44,7 @@ Addons and users' scripts rely on these. Don't change any of them without an agr
 5. **Don't change user-facing behavior silently.** If a change makes a previously working install or boot behave differently, say so plainly in the PR description.
 6. **Link an issue.** Reference the issue the PR fixes (`Fixes #123`). For anything beyond a small bug fix or a new model, the issue should exist and be agreed upon before the PR.
 7. **Use conventional commit titles**, such as `fix: ...`, `feat: ...`, `docs: ...`, `ci: ...`.
-8. **Don't add a CHANGELOG.** Release notes are generated from PR titles (`.github/release.yml`), so write a clear PR title.
+8. **Don't add a CHANGELOG or bump a version.** Maintainers publish releases with the Release workflow, and release notes are generated from PR titles (`.github/release.yml`), so write a clear PR title.
 
 ## Adding a gateway model
 

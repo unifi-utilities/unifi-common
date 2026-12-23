@@ -1,0 +1,77 @@
+name: Release
+
+# Actions > Release > Run workflow (from main). Runs ShellCheck, then drafts the next version
+# with the offline install files attached and notes from .github/release-template.md and
+# GitHub's generated changelog.
+#
+# Releases are immutable once published, and a version number can never be reused. The
+# changelog only lists merged PRs, so add anything pushed straight to main to the draft, then
+# publish it by hand. Tick "publish" to skip the draft. Don't re-run the workflow after editing
+# a draft, as it would replace the draft's notes and files.
+#
+# The first release needs "major" to become v1.0.0.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "patch: fixes. minor: new models or features. major: boot contract changes"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      publish:
+        description: Publish straight away (leave unticked for a draft to edit first)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: ShellCheck
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/shellcheck.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Create release
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Create release
+        id: release
+        uses: SierraSoftworks/gh-releases@a1d47201b036e0d4843d05ce56bde67dc262b95f
+        with:
+          token: ${{ github.token }}
+          bump: ${{ inputs.bump }}
+          create: "true"
+          publish: ${{ inputs.publish }}
+          # A re-run moves an existing draft to the new commit, so its files must be replaced too.
+          overwrite: "true"
+          notes-template: .github/release-template.md
+          files: |
+            udm-boot.service
+            manual-install/install.sh | install.sh
+
+      - name: Summary
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          URL: ${{ steps.release.outputs.url }}
+          PUBLISHED: ${{ inputs.publish }}
+        run: |
+          if [ "$PUBLISHED" = true ]; then
+            echo "Published [$TAG]($URL)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Drafted [$TAG]($URL). Edit the notes, then publish it by hand." >> "$GITHUB_STEP_SUMMARY"
+          fi
