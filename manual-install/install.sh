@@ -5,11 +5,17 @@ set -e
 SERVICE_DEST="/etc/systemd/system/udm-boot.service"
 SERVICE_URL="https://raw.githubusercontent.com/unifi-utilities/unifi-common/HEAD/udm-boot.service"
 
-# Download the service unit
-# If you want to install offline, scp the file to the device first (e.g. /tmp/udm-boot.service)
-# and then run:  cp /tmp/udm-boot.service "$SERVICE_DEST"
-echo "Downloading udm-boot.service..."
-curl -fsSLo "$SERVICE_DEST" "$SERVICE_URL"
+# To install offline, copy udm-boot.service into the same folder as this script.
+# Without it there, the service unit is downloaded.
+SERVICE_LOCAL="$(dirname "$0")/udm-boot.service"
+
+if [ -f "$SERVICE_LOCAL" ]; then
+  echo "Using $SERVICE_LOCAL..."
+  cp "$SERVICE_LOCAL" "$SERVICE_DEST"
+else
+  echo "Downloading udm-boot.service..."
+  curl -fsSLo "$SERVICE_DEST" "$SERVICE_URL"
+fi
 
 # Create the on_boot.d directory if it doesn't exist
 mkdir -p /data/on_boot.d

@@ -15,8 +15,8 @@ curl -fsL "https://raw.githubusercontent.com/unifi-utilities/unifi-common/HEAD/r
 
 ## Offline Install
 
-1. Copy `udm-boot.service` to `/etc/systemd/system/udm-boot.service` on the device.
-2. Run `manual-install/install.sh` **on the device**
+1. Copy `udm-boot.service` and `manual-install/install.sh` into the same folder on the device, such as `/tmp`.
+2. Run `bash /tmp/install.sh` **on the device**
 
 ## Done?
 
