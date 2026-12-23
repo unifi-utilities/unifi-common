@@ -33,7 +33,7 @@ Addons and users' scripts rely on these. Don't change any of them without an agr
 - It handles the files directly in `/data/on_boot.d` (not subfolders), following symlinks, in sorted name order.
 - An executable file is run. A non-executable file ending in `.sh` is sourced with `sh`. Anything else is skipped.
 - Each file runs in its own `sh -c`, so a failing script doesn't stop the ones after it (unless it exits with status 255, which stops `xargs`).
-- These install commands keep working: the README's `remote_install.sh` from `HEAD`, `remote_install.sh <commit>` to install from a commit, and the redirect in `on-boot-script-2.x/remote_install.sh` for users following old guides.
+- These install commands keep working: the README's `remote_install.sh` from `HEAD`, `remote_install.sh <commit or tag>` to install from a commit or release, and the redirect in `on-boot-script-2.x/remote_install.sh` for users following old guides.
 
 ## Rules for pull requests
 

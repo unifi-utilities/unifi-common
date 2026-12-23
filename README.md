@@ -13,9 +13,17 @@ Useful for starting scripts, applying custom config, or any other boot-time work
 curl -fsL "https://raw.githubusercontent.com/unifi-utilities/unifi-common/HEAD/remote_install.sh" | /bin/bash
 ```
 
+### Install a specific version
+
+To stay on one [release](https://github.com/unifi-utilities/unifi-common/releases), put its version in both places:
+
+```bash
+curl -fsL "https://raw.githubusercontent.com/unifi-utilities/unifi-common/v1.0.0/remote_install.sh" | /bin/bash -s -- v1.0.0
+```
+
 ## Offline Install
 
-1. Copy `udm-boot.service` and `manual-install/install.sh` into the same folder on the device, such as `/tmp`.
+1. Download `udm-boot.service` and `install.sh` from the [latest release](https://github.com/unifi-utilities/unifi-common/releases/latest), and copy both into the same folder on the device, such as `/tmp`.
 2. Run `bash /tmp/install.sh` **on the device**
 
 ## Done?
