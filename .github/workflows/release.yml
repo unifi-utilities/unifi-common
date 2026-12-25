@@ -8,8 +8,6 @@ name: Release
 # changelog only lists merged PRs, so add anything pushed straight to main to the draft, then
 # publish it by hand. Tick "publish" to skip the draft. Don't re-run the workflow after editing
 # a draft, as it would replace the draft's notes and files.
-#
-# The first release needs "major" to become v1.0.0.
 on:
   workflow_dispatch:
     inputs:
@@ -45,28 +43,52 @@ jobs:
       contents: write
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - name: Prepare version and notes
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ ! "$latest" =~ ^(v?)([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::Can't work out the next version: the latest release is '$latest', not a version like 1.2.3."
+            exit 1
+          fi
+          prefix=${BASH_REMATCH[1]} major=${BASH_REMATCH[2]} minor=${BASH_REMATCH[3]} patch=${BASH_REMATCH[4]}
+          case "$BUMP" in
+            major) tag="$prefix$((major + 1)).0.0" ;;
+            minor) tag="$prefix$major.$((minor + 1)).0" ;;
+            patch) tag="$prefix$major.$minor.$((patch + 1))" ;;
+            *) echo "::error::Unknown bump '$BUMP'"; exit 1 ;;
+          esac
+          sed -e "s|{{ repo }}|$GITHUB_REPOSITORY|g" -e "s|{{ tag }}|$tag|g" \
+            .github/release-template.md > "$RUNNER_TEMP/notes.md"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "previous=$latest" >> "$GITHUB_OUTPUT"
+
       - name: Create release
         id: release
-        uses: SierraSoftworks/gh-releases@a1d47201b036e0d4843d05ce56bde67dc262b95f
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
-          token: ${{ github.token }}
-          bump: ${{ inputs.bump }}
-          create: "true"
-          publish: ${{ inputs.publish }}
-          # A re-run moves an existing draft to the new commit, so its files must be replaced too.
-          overwrite: "true"
-          notes-template: .github/release-template.md
+          tag_name: ${{ steps.prepare.outputs.tag }}
+          # Tag the commit that was tested, even if main has moved on since.
+          target_commitish: ${{ github.sha }}
+          draft: ${{ !inputs.publish }}
+          body_path: ${{ runner.temp }}/notes.md
+          generate_release_notes: true
+          previous_tag: ${{ steps.prepare.outputs.previous }}
+          fail_on_unmatched_files: true
           files: |
             udm-boot.service
-            manual-install/install.sh | install.sh
+            manual-install/install.sh
 
       - name: Summary
         env:
-          TAG: ${{ steps.release.outputs.tag }}
+          TAG: ${{ steps.release.outputs.tag_name }}
           URL: ${{ steps.release.outputs.url }}
           PUBLISHED: ${{ inputs.publish }}
         run: |
