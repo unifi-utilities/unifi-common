@@ -1,3 +1,7 @@
+AI-assisted: TOOL AND MODEL | Read by a person: yes/no | Run on a gateway: yes/no
+
+<!-- If you used AI, fill in the line above truthfully and keep it as the first line. If you didn't, delete it. -->
+
 ***
 
 <!-- Do not tick a checkbox if you haven't performed its action. Honesty is indispensable for a smooth review process. -->
@@ -11,6 +15,6 @@
 
 ---
 
-- [ ] AI was used to generate or assist with generating this PR. _Please specify below how you used AI to help you, and what steps you have taken to verify the changes manually_. Non-maintainers may only have one AI-assisted/generated PR open at a time.
+- [ ] AI was used to generate or assist with generating this PR. _Please specify below how you used AI to help you, and what steps you have taken to verify the changes manually_. Follow [AGENTS.md](https://github.com/unifi-utilities/unifi-common/blob/main/AGENTS.md). Non-maintainers may only have one AI-assisted/generated PR open at a time.
 
 ---
